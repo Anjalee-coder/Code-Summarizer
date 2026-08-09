@@ -1,0 +1,722 @@
+{
+  "name": "Code  Summarizer",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Steps\n1.Read the code related mail -->trigger\n2.Summarize the code using LLM\n3.Generate the comments for the code\n4.Step 2 and 3 to be done in parallel\n5. Merge the outputs of step 2 and3\n6.Send the output to me as email\n",
+        "height": 208,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -736,
+        -880
+      ],
+      "typeVersion": 1,
+      "id": "3f8993c6-ae26-473c-8e0e-1be723590db7",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "sender": "gusainanjalee@gmail.com"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1072,
+        -560
+      ],
+      "id": "0646e7f3-c3ba-465c-8688-c3e21b004880",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XIFzWQ5eCYxUgYys",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -112,
+        -672
+      ],
+      "id": "356b9ff1-58cd-4c53-b04d-b7d542a079ff",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "XGPpmZIEKDmajNFW",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Given the code below:\n {{ $json.text }}\n\ngenerate comments for the code so that i can understand what each line od code does.\nNote: Do not modify the existing code lines at all.\nJust add the comments wherever required",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a helpful assistant and know how to write code in python . You can help me understand the  code by adding  comments\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -176,
+        -896
+      ],
+      "id": "f3df0257-3182-4d28-81e6-56e1564f0cae",
+      "name": "Comments addition"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -112,
+        -176
+      ],
+      "id": "d0250179-ae0f-458a-afa9-91164ea855cf",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "XGPpmZIEKDmajNFW",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Given the code below\ncode:\n {{ $json.text }}\ngenerate a summary of what this code  does in very simple language.Do note that the summary should contain all the important details there are in the code so that i know what this code os about in a quick glance",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an expert in python code. You have the ability to summarize code in simple language and have the knack to cover important details in the  summary"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -176,
+        -384
+      ],
+      "id": "5c8b6b4a-f74e-43a9-acf2-9eb08ab92a3f",
+      "name": "Code Summarizer"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        176,
+        -592
+      ],
+      "id": "8f22acfd-3eb6-43aa-b014-4649a2c6e0fb",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -592
+      ],
+      "id": "357c1301-68c0-4327-acd3-be4aa2838991",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "sendTo": "gusainanjalee@gmail.com",
+        "subject": "Code summary and comments",
+        "message": "={{ $json.text }}\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        -592
+      ],
+      "id": "71fae4cd-dd61-4862-a07c-2ad287da431f",
+      "name": "Send a message",
+      "webhookId": "8b57b2eb-6ad9-4e8a-a568-5c4f27fb0eed",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XIFzWQ5eCYxUgYys",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "abe0a09a-53d9-449e-b721-c0c00d224f26",
+              "name": "Message",
+              "value": "=Code with comments:\n {{ $json.text[0] }}\ncode with summary :\n{{ $json.text[1] }}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        624,
+        -592
+      ],
+      "id": "0667a9b0-ebe3-443e-8101-b93312b13ff9",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Convert the message into html format.\nInclude proper code blocks wherever necessary . The code blocks should have syntax highlighting for the specific language used in the code {{ $json.Message }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You can convert any message into html format that can be sent on mail to the user"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        848,
+        -592
+      ],
+      "id": "9f1026ef-e9a4-43aa-b9cf-6cfb1aa11b9d",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        928,
+        -368
+      ],
+      "id": "71602a4b-eeb7-4376-b57c-daab881f8f13",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "XGPpmZIEKDmajNFW",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ $json.id }}",
+        "simple": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -816,
+        -560
+      ],
+      "id": "b9346900-95c3-4639-bcf2-2d50c8c5f3df",
+      "name": "Get a message",
+      "webhookId": "af243561-2399-4f84-9864-75339389668c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XIFzWQ5eCYxUgYys",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -592,
+        -288
+      ],
+      "id": "aa0f77ff-7b35-4159-a989-b60dae9d3bfe",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "XGPpmZIEKDmajNFW",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c81bd8d6-4f76-41fb-a751-621ca6d433d8",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "yes",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -320,
+        -560
+      ],
+      "id": "750aba9c-e1fd-4ccf-8920-da8710a0fc8f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the email given below\n {{ $json.text }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an assistant who identifies if the message from the gmail contains code or not and reply yes or No only"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -624,
+        -560
+      ],
+      "id": "5c289051-5342-4cd0-8117-b19528ee0ddf",
+      "name": "Classifier"
+    }
+  ],
+  "pinData": {
+    "Code Summarizer": [
+      {
+        "json": {
+          "text": "Summary (simple, with all important details):\n\n- The program asks the user to enter a student name.\n- It then asks the user to enter marks for 5 subjects (one by one). Each mark is read as a float and stored in a list called marks.\n- It computes:\n  - total = sum of the 5 marks,\n  - average = total divided by the number of marks (len(marks), which is 5 here).\n- It assigns a letter grade based on the average:\n  - average >= 90 → \"A\"\n  - average >= 75 → \"B\"\n  - average >= 60 → \"C\"\n  - average >= 40 → \"D\"\n  - otherwise → \"F\"\n  (Note: the comparisons are inclusive at the lower bound, e.g., 90 → A.)\n- Finally it prints the student name, total marks, average, and the letter grade (with a blank line before the Student line).\n- Implementation notes:\n  - Marks are accepted as floats, so decimal marks are allowed.\n  - If a non-numeric value is entered for marks, the program will raise an error.\n  - The number of subjects is fixed at 5 in the code; changing that requires adjusting the loop range."
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Comments addition": [
+      {
+        "json": {
+          "text": "# Prompt the user to enter the student's name and store it in the variable 'name'\nname = input(\"Enter student name: \")\n\n# Create an empty list to hold marks for each subject\nmarks = []\n# Loop 5 times to collect marks for 5 subjects\nfor i in range(5):\n    # Prompt the user to enter the mark for the current subject, convert it to float, and store in 'mark'\n    mark = float(input(f\"Enter marks for subject {i + 1}: \"))\n    # Add the entered mark to the 'marks' list\n    marks.append(mark)\n\n# Calculate the sum of all marks in the 'marks' list and store in 'total'\ntotal = sum(marks)\n# Calculate the average by dividing the total by the number of marks (length of the list)\naverage = total / len(marks)\n\n# Determine the grade based on the average using conditional checks\nif average >= 90:\n    # If average is 90 or above, assign grade 'A'\n    grade = \"A\"\nelif average >= 75:\n    # If average is 75 or above (but less than 90), assign grade 'B'\n    grade = \"B\"\nelif average >= 60:\n    # If average is 60 or above (but less than 75), assign grade 'C'\n    grade = \"C\"\nelif average >= 40:\n    # If average is 40 or above (but less than 60), assign grade 'D'\n    grade = \"D\"\nelse:\n    # If average is below 40, assign grade 'F'\n    grade = \"F\"\n\n# Print a blank line followed by the student's name\nprint(\"\\nStudent:\", name)\n# Print the total marks\nprint(\"Total Marks:\", total)\n# Print the computed average\nprint(\"Average:\", average)\n# Print the assigned grade\nprint(\"Grade:\", grade)"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Aggregate": [
+      {
+        "json": {
+          "text": [
+            "# Prompt the user to enter the student's name and store it in the variable 'name'\nname = input(\"Enter student name: \")\n\n# Create an empty list to hold marks for each subject\nmarks = []\n# Loop 5 times to collect marks for 5 subjects\nfor i in range(5):\n    # Prompt the user to enter the mark for the current subject, convert it to float, and store in 'mark'\n    mark = float(input(f\"Enter marks for subject {i + 1}: \"))\n    # Add the entered mark to the 'marks' list\n    marks.append(mark)\n\n# Calculate the sum of all marks in the 'marks' list and store in 'total'\ntotal = sum(marks)\n# Calculate the average by dividing the total by the number of marks (length of the list)\naverage = total / len(marks)\n\n# Determine the grade based on the average using conditional checks\nif average >= 90:\n    # If average is 90 or above, assign grade 'A'\n    grade = \"A\"\nelif average >= 75:\n    # If average is 75 or above (but less than 90), assign grade 'B'\n    grade = \"B\"\nelif average >= 60:\n    # If average is 60 or above (but less than 75), assign grade 'C'\n    grade = \"C\"\nelif average >= 40:\n    # If average is 40 or above (but less than 60), assign grade 'D'\n    grade = \"D\"\nelse:\n    # If average is below 40, assign grade 'F'\n    grade = \"F\"\n\n# Print a blank line followed by the student's name\nprint(\"\\nStudent:\", name)\n# Print the total marks\nprint(\"Total Marks:\", total)\n# Print the computed average\nprint(\"Average:\", average)\n# Print the assigned grade\nprint(\"Grade:\", grade)",
+            "Summary (simple, with all important details):\n\n- The program asks the user to enter a student name.\n- It then asks the user to enter marks for 5 subjects (one by one). Each mark is read as a float and stored in a list called marks.\n- It computes:\n  - total = sum of the 5 marks,\n  - average = total divided by the number of marks (len(marks), which is 5 here).\n- It assigns a letter grade based on the average:\n  - average >= 90 → \"A\"\n  - average >= 75 → \"B\"\n  - average >= 60 → \"C\"\n  - average >= 40 → \"D\"\n  - otherwise → \"F\"\n  (Note: the comparisons are inclusive at the lower bound, e.g., 90 → A.)\n- Finally it prints the student name, total marks, average, and the letter grade (with a blank line before the Student line).\n- Implementation notes:\n  - Marks are accepted as floats, so decimal marks are allowed.\n  - If a non-numeric value is entered for marks, the program will raise an error.\n  - The number of subjects is fixed at 5 in the code; changing that requires adjusting the loop range."
+          ]
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          },
+          {
+            "item": 1
+          }
+        ]
+      }
+    ],
+    "Gmail Trigger": [
+      {
+        "json": {
+          "id": "19fd5c17b7514944",
+          "threadId": "19fd5c17b7514944",
+          "labelIds": [
+            "UNREAD",
+            "IMPORTANT",
+            "CATEGORY_PERSONAL",
+            "INBOX"
+          ],
+          "sizeEstimate": 8903,
+          "headers": {
+            "delivered-to": "Delivered-To: anjaleegusain@gmail.com",
+            "received": "Received: from mail-sor-f41.google.com (mail-sor-f41.google.com. [209.85.220.41])\r\n        by mx.google.com with SMTPS id a640c23a62f3a-c2060bb0757sor20439766b.7.2026.08.05.23.27.34\r\n        for <anjaleegusain@gmail.com>\r\n        (Google Transport Security);\r\n        Wed, 05 Aug 2026 23:27:34 -0700 (PDT)",
+            "x-received": "X-Received: by 2002:a17:907:3c84:b0:c1c:4a80:30c4 with SMTP id\r\n a640c23a62f3a-c2039d593c4mr650232566b.11.1785997654066; Wed, 05 Aug 2026\r\n 23:27:34 -0700 (PDT)",
+            "arc-seal": "ARC-Seal: i=1; a=rsa-sha256; t=1785997654; cv=none;\r\n        d=google.com; s=arc-20260327;\r\n        b=hE2rbcqimhr5jzPyjP2S6CTRAMpq7TxpuzR0rSF/toSSGK0SRsY/Bdrx2u6tsXaDYd\r\n         AKl0CpJ+VgKdYhe3nnR7BHGdyHGpUeEsr8LFZySvhRT7sbZCRKi1NUFsmbIrzBf7I0jT\r\n         lFWzPkB7P9vlfr1eZTQMamXTaaxWrLgR3BE1Rbj6pdLn0j28UgRoNMrroze2a8yu2i9T\r\n         RSry2+1B1xmeF/IoY/4LIAzrUCS8CWm6zxTxSdDmJPRHjizPBdrq3NuyjrcCRyJF+Cms\r\n         hPI9ghNM0tVfpf+O8MuPenftNj1WMTdZNS/Ud2E0mH/bGM0jUWBhPXuQaGd3lMpUPjZK\r\n         +Abw==",
+            "arc-message-signature": "ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20260327;\r\n        h=to:subject:message-id:date:from:mime-version:dkim-signature;\r\n        bh=Np+3OiWE4w115j/heaTrSEPKhaXyGqCptSB+rfMpWyY=;\r\n        fh=ZNtFdNdgQIBuNr2ZyIdmIO9vT49gacvhWxg5TvlH8e4=;\r\n        b=o903yZlFTdAgN/QPj7uDKI53vikdNlfe89HsrEk4Z5CTZQjH/5neRuezWF7G9bbEZ1\r\n         S3T4j8AIlm5Uu/0swCLNtdYvDah/XtfwAeiTLYMbRfSifrelO/K0ZQaulTKhz67sG++y\r\n         H9XNI0xgiw9aPm/obwdh9IAmta0EMgltXnukrnCnY2rYXzobuh3cbx/NC+kTp610uVd6\r\n         kw3TUDkMkiyYuWt6biyjpTOMYLfODaa0d4yeqLoHRIfueIQw7G516rpEv1aqoiCG/+h3\r\n         Wh4TPXXe8vLsJbRc5CXWzBjkShrcsB/hTnLkWygJFLSnXHdGfBMJx6p7G1K8ZEWEMAWh\r\n         /xew==;\r\n        dara=google.com",
+            "arc-authentication-results": "ARC-Authentication-Results: i=1; mx.google.com; arc=none",
+            "return-path": "Return-Path: <gusainanjalee@gmail.com>",
+            "received-spf": "Received-SPF: pass (google.com: domain of gusainanjalee@gmail.com designates 209.85.220.41 as permitted sender) client-ip=209.85.220.41;",
+            "authentication-results": "Authentication-Results: mx.google.com;\r\n       dkim=pass header.i=@gmail.com header.s=20251104 header.b=\"SICm/tO6\";\r\n       arc=pass (i=1);\r\n       spf=pass (google.com: domain of gusainanjalee@gmail.com designates 209.85.220.41 as permitted sender) smtp.mailfrom=gusainanjalee@gmail.com;\r\n       dmarc=pass (p=NONE sp=QUARANTINE dis=NONE) header.from=gmail.com;\r\n       dara=pass header.i=@gmail.com",
+            "dkim-signature": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;\r\n        d=gmail.com; s=20251104; t=1785997654; x=1786602454; dara=google.com;\r\n        h=content-type:to:subject:message-id:date:from:mime-version:from:to\r\n         :cc:subject:date:message-id:reply-to:content-type;\r\n        bh=Np+3OiWE4w115j/heaTrSEPKhaXyGqCptSB+rfMpWyY=;\r\n        b=SICm/tO6nHNvFYVcuzJixBJrkKj5TzaDDz+bZI2GiwjXdmOdwfFB+N21vPlIACKBhU\r\n         +qWj20gT8i7MMhGG/qyOMcHt5S2qs0v5g0St7Cg5gH7gLa+vMiInXD7dlFMbMi9miBlN\r\n         rp6JxiPpabDoQn9znynENo34u6KnfzoVBEQP5arJbisFICAu6RIeLRiTIKiDtOWZOSzv\r\n         50Q3YCzayAOOTB5iI81ZufmqHXJ2XThEOrHNxhQc7Ohluc49vfUUofZcucAw9he/0a71\r\n         oOmTJSGIuuPWtWlReUnj/ebfRUDKjOlbYX/jGMH6L6oNvo/H/4pSI3RMJGI3O+3g29K0\r\n         Qwfw==",
+            "x-google-dkim-signature": "X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;\r\n        d=1e100.net; s=20251104; t=1785997654; x=1786602454;\r\n        h=content-type:to:subject:message-id:date:from:mime-version:x-gm-gg\r\n         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to\r\n         :content-type;\r\n        bh=Np+3OiWE4w115j/heaTrSEPKhaXyGqCptSB+rfMpWyY=;\r\n        b=bfD/MdGH1KqeYZXYY9JnnS2ptnyfV//ew5gc45sA7GWCWMhrdmPts7/hfsU2uQJPlt\r\n         ZaIscuPXpgGporRr4JiwE7ldz40gEUkOHwkCWq4zOilSuwlPh6v4S5sNRTn7tTNQmGMa\r\n         mpKMDiR7QZiAw8lDHGeUCV7ESujaTtq4DonbCkQDkSBUagal+ujM/1PI/LkYwKxH579L\r\n         TsNyx+Ey4angLDw9EM8pKBQUTCWx2uyBZiZVNk5P5sj9uPCuwWfuTH53Uml4dOTeWInv\r\n         nXKVnDm+Isc7isITZaBVhXmdFA2oNENWX6jxYzLTyE3oM3ekgp+df7hxSZmtWfPsN8uE\r\n         vElQ==",
+            "x-gm-message-state": "X-Gm-Message-State: AOJu0YxWgt+pH3IcyOcPSksqn26wA6fP6iNFLvsmpxuvPRkJIqQ9AAhV\r\n\tj63RukvVvUdLoLapMsnJDzQG38wpwSx0Qj61q43u3Kgp1QHaWxPCf48VPGiFi9p8/g7g2K1mB3A\r\n\t8DzJ87mJURbXeU2cxAZA1/hpYWXPdd5R8iA==",
+            "x-gm-gg": "X-Gm-Gg: AR+sD11AwR0ZdgBjsm4+1mBEKHgYuLJN42NOBIl+7b3WoKIUnu8PO/1CbK0TzzhqtrO\r\n\tMo7luuwfSihmDbU8lgpaECl35l4enuL9pMcWyZwcxGM6LtD0LOdjBWGEszBmGP+z53l2eUksVUr\r\n\tl79Z93hxBvtqk7Gj2unIB0P9Ph+IrXGa8efRGceUNtAD05u4zlIrRhAzwW3q/hKawHFzPhwgen7\r\n\tX3cLCggjpin76ZhZ7akdhFA1YJeaRR3Gq4t/S7KKlffNnkaHIaENIeCWeErVJm8RSqgmcxUC06e\r\n\tJ4A9JSoVlykziDFub2523ws+kizUb/6dwVpXvfy7QFmhHd3bNbpt+ud3zsVCei/deh3oEhpo5/6\r\n\t7Xie84lahmM1zOpdgsvVwPUqanw==",
+            "mime-version": "MIME-Version: 1.0",
+            "from": "From: Anjalee Gusain <gusainanjalee@gmail.com>",
+            "date": "Date: Thu, 6 Aug 2026 11:57:19 +0530",
+            "x-gm-features": "X-Gm-Features: AUfX_mxFAAWAgsflW8sDOx3_2equbZAHJqJ0AAgZ3vDJHSnV3uV2PUtTz9A_CNM",
+            "message-id": "Message-ID: <CAKapkY_gFWBAk82-+E0Y1_Xsn+KAagsN2ZfKYTvfuW7=6TtiBQ@mail.gmail.com>",
+            "subject": "Subject: Code",
+            "to": "To: anjaleegusain@gmail.com",
+            "content-type": "Content-Type: multipart/alternative; boundary=\"000000000000bd8ac506585afbd7\""
+          },
+          "html": "<div dir=\"auto\"><div dir=\"auto\">name = input(&quot;Enter student name: &quot;)</div><div dir=\"auto\"><br></div><div dir=\"auto\">marks = []</div><div dir=\"auto\">for i in range(5):</div><div dir=\"auto\">    mark = float(input(f&quot;Enter marks for subject {i + 1}: &quot;))</div><div dir=\"auto\">    marks.append(mark)</div><div dir=\"auto\"><br></div><div dir=\"auto\">total = sum(marks)</div><div dir=\"auto\">average = total / len(marks)</div><div dir=\"auto\"><br></div><div dir=\"auto\">if average &gt;= 90:</div><div dir=\"auto\">    grade = &quot;A&quot;</div><div dir=\"auto\">elif average &gt;= 75:</div><div dir=\"auto\">    grade = &quot;B&quot;</div><div dir=\"auto\">elif average &gt;= 60:</div><div dir=\"auto\">    grade = &quot;C&quot;</div><div dir=\"auto\">elif average &gt;= 40:</div><div dir=\"auto\">    grade = &quot;D&quot;</div><div dir=\"auto\">else:</div><div dir=\"auto\">    grade = &quot;F&quot;</div><div dir=\"auto\"><br></div><div dir=\"auto\">print(&quot;\\nStudent:&quot;, name)</div><div dir=\"auto\">print(&quot;Total Marks:&quot;, total)</div><div dir=\"auto\">print(&quot;Average:&quot;, average)</div><div dir=\"auto\">print(&quot;Grade:&quot;, grade)</div></div>\n",
+          "text": "name = input(\"Enter student name: \")\n\nmarks = []\nfor i in range(5):\n    mark = float(input(f\"Enter marks for subject {i + 1}: \"))\n    marks.append(mark)\n\ntotal = sum(marks)\naverage = total / len(marks)\n\nif average >= 90:\n    grade = \"A\"\nelif average >= 75:\n    grade = \"B\"\nelif average >= 60:\n    grade = \"C\"\nelif average >= 40:\n    grade = \"D\"\nelse:\n    grade = \"F\"\n\nprint(\"\\nStudent:\", name)\nprint(\"Total Marks:\", total)\nprint(\"Average:\", average)\nprint(\"Grade:\", grade)\n",
+          "textAsHtml": "<p>name = input(&quot;Enter student name: &quot;)</p><p>marks = []<br/>for i in range(5):<br/>    mark = float(input(f&quot;Enter marks for subject {i + 1}: &quot;))<br/>    marks.append(mark)</p><p>total = sum(marks)<br/>average = total / len(marks)</p><p>if average &gt;= 90:<br/>    grade = &quot;A&quot;<br/>elif average &gt;= 75:<br/>    grade = &quot;B&quot;<br/>elif average &gt;= 60:<br/>    grade = &quot;C&quot;<br/>elif average &gt;= 40:<br/>    grade = &quot;D&quot;<br/>else:<br/>    grade = &quot;F&quot;</p><p>print(&quot;\\nStudent:&quot;, name)<br/>print(&quot;Total Marks:&quot;, total)<br/>print(&quot;Average:&quot;, average)<br/>print(&quot;Grade:&quot;, grade)</p>",
+          "subject": "Code",
+          "date": "2026-08-06T06:27:19.000Z",
+          "to": {
+            "value": [
+              {
+                "address": "anjaleegusain@gmail.com",
+                "name": ""
+              }
+            ],
+            "html": "<span class=\"mp_address_group\"><a href=\"mailto:anjaleegusain@gmail.com\" class=\"mp_address_email\">anjaleegusain@gmail.com</a></span>",
+            "text": "anjaleegusain@gmail.com"
+          },
+          "from": {
+            "value": [
+              {
+                "address": "gusainanjalee@gmail.com",
+                "name": "Anjalee Gusain"
+              }
+            ],
+            "html": "<span class=\"mp_address_group\"><span class=\"mp_address_name\">Anjalee Gusain</span> &lt;<a href=\"mailto:gusainanjalee@gmail.com\" class=\"mp_address_email\">gusainanjalee@gmail.com</a>&gt;</span>",
+            "text": "\"Anjalee Gusain\" <gusainanjalee@gmail.com>"
+          },
+          "messageId": "<CAKapkY_gFWBAk82-+E0Y1_Xsn+KAagsN2ZfKYTvfuW7=6TtiBQ@mail.gmail.com>"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Get a message": [
+      {
+        "json": {
+          "id": "19fd5c17b7514944",
+          "threadId": "19fd5c17b7514944",
+          "labelIds": [
+            "UNREAD",
+            "IMPORTANT",
+            "CATEGORY_PERSONAL",
+            "INBOX"
+          ],
+          "sizeEstimate": 8903,
+          "headers": {
+            "delivered-to": "Delivered-To: anjaleegusain@gmail.com",
+            "received": "Received: from mail-sor-f41.google.com (mail-sor-f41.google.com. [209.85.220.41])\r\n        by mx.google.com with SMTPS id a640c23a62f3a-c2060bb0757sor20439766b.7.2026.08.05.23.27.34\r\n        for <anjaleegusain@gmail.com>\r\n        (Google Transport Security);\r\n        Wed, 05 Aug 2026 23:27:34 -0700 (PDT)",
+            "x-received": "X-Received: by 2002:a17:907:3c84:b0:c1c:4a80:30c4 with SMTP id\r\n a640c23a62f3a-c2039d593c4mr650232566b.11.1785997654066; Wed, 05 Aug 2026\r\n 23:27:34 -0700 (PDT)",
+            "arc-seal": "ARC-Seal: i=1; a=rsa-sha256; t=1785997654; cv=none;\r\n        d=google.com; s=arc-20260327;\r\n        b=hE2rbcqimhr5jzPyjP2S6CTRAMpq7TxpuzR0rSF/toSSGK0SRsY/Bdrx2u6tsXaDYd\r\n         AKl0CpJ+VgKdYhe3nnR7BHGdyHGpUeEsr8LFZySvhRT7sbZCRKi1NUFsmbIrzBf7I0jT\r\n         lFWzPkB7P9vlfr1eZTQMamXTaaxWrLgR3BE1Rbj6pdLn0j28UgRoNMrroze2a8yu2i9T\r\n         RSry2+1B1xmeF/IoY/4LIAzrUCS8CWm6zxTxSdDmJPRHjizPBdrq3NuyjrcCRyJF+Cms\r\n         hPI9ghNM0tVfpf+O8MuPenftNj1WMTdZNS/Ud2E0mH/bGM0jUWBhPXuQaGd3lMpUPjZK\r\n         +Abw==",
+            "arc-message-signature": "ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20260327;\r\n        h=to:subject:message-id:date:from:mime-version:dkim-signature;\r\n        bh=Np+3OiWE4w115j/heaTrSEPKhaXyGqCptSB+rfMpWyY=;\r\n        fh=ZNtFdNdgQIBuNr2ZyIdmIO9vT49gacvhWxg5TvlH8e4=;\r\n        b=o903yZlFTdAgN/QPj7uDKI53vikdNlfe89HsrEk4Z5CTZQjH/5neRuezWF7G9bbEZ1\r\n         S3T4j8AIlm5Uu/0swCLNtdYvDah/XtfwAeiTLYMbRfSifrelO/K0ZQaulTKhz67sG++y\r\n         H9XNI0xgiw9aPm/obwdh9IAmta0EMgltXnukrnCnY2rYXzobuh3cbx/NC+kTp610uVd6\r\n         kw3TUDkMkiyYuWt6biyjpTOMYLfODaa0d4yeqLoHRIfueIQw7G516rpEv1aqoiCG/+h3\r\n         Wh4TPXXe8vLsJbRc5CXWzBjkShrcsB/hTnLkWygJFLSnXHdGfBMJx6p7G1K8ZEWEMAWh\r\n         /xew==;\r\n        dara=google.com",
+            "arc-authentication-results": "ARC-Authentication-Results: i=1; mx.google.com; arc=none",
+            "return-path": "Return-Path: <gusainanjalee@gmail.com>",
+            "received-spf": "Received-SPF: pass (google.com: domain of gusainanjalee@gmail.com designates 209.85.220.41 as permitted sender) client-ip=209.85.220.41;",
+            "authentication-results": "Authentication-Results: mx.google.com;\r\n       dkim=pass header.i=@gmail.com header.s=20251104 header.b=\"SICm/tO6\";\r\n       arc=pass (i=1);\r\n       spf=pass (google.com: domain of gusainanjalee@gmail.com designates 209.85.220.41 as permitted sender) smtp.mailfrom=gusainanjalee@gmail.com;\r\n       dmarc=pass (p=NONE sp=QUARANTINE dis=NONE) header.from=gmail.com;\r\n       dara=pass header.i=@gmail.com",
+            "dkim-signature": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;\r\n        d=gmail.com; s=20251104; t=1785997654; x=1786602454; dara=google.com;\r\n        h=content-type:to:subject:message-id:date:from:mime-version:from:to\r\n         :cc:subject:date:message-id:reply-to:content-type;\r\n        bh=Np+3OiWE4w115j/heaTrSEPKhaXyGqCptSB+rfMpWyY=;\r\n        b=SICm/tO6nHNvFYVcuzJixBJrkKj5TzaDDz+bZI2GiwjXdmOdwfFB+N21vPlIACKBhU\r\n         +qWj20gT8i7MMhGG/qyOMcHt5S2qs0v5g0St7Cg5gH7gLa+vMiInXD7dlFMbMi9miBlN\r\n         rp6JxiPpabDoQn9znynENo34u6KnfzoVBEQP5arJbisFICAu6RIeLRiTIKiDtOWZOSzv\r\n         50Q3YCzayAOOTB5iI81ZufmqHXJ2XThEOrHNxhQc7Ohluc49vfUUofZcucAw9he/0a71\r\n         oOmTJSGIuuPWtWlReUnj/ebfRUDKjOlbYX/jGMH6L6oNvo/H/4pSI3RMJGI3O+3g29K0\r\n         Qwfw==",
+            "x-google-dkim-signature": "X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;\r\n        d=1e100.net; s=20251104; t=1785997654; x=1786602454;\r\n        h=content-type:to:subject:message-id:date:from:mime-version:x-gm-gg\r\n         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to\r\n         :content-type;\r\n        bh=Np+3OiWE4w115j/heaTrSEPKhaXyGqCptSB+rfMpWyY=;\r\n        b=bfD/MdGH1KqeYZXYY9JnnS2ptnyfV//ew5gc45sA7GWCWMhrdmPts7/hfsU2uQJPlt\r\n         ZaIscuPXpgGporRr4JiwE7ldz40gEUkOHwkCWq4zOilSuwlPh6v4S5sNRTn7tTNQmGMa\r\n         mpKMDiR7QZiAw8lDHGeUCV7ESujaTtq4DonbCkQDkSBUagal+ujM/1PI/LkYwKxH579L\r\n         TsNyx+Ey4angLDw9EM8pKBQUTCWx2uyBZiZVNk5P5sj9uPCuwWfuTH53Uml4dOTeWInv\r\n         nXKVnDm+Isc7isITZaBVhXmdFA2oNENWX6jxYzLTyE3oM3ekgp+df7hxSZmtWfPsN8uE\r\n         vElQ==",
+            "x-gm-message-state": "X-Gm-Message-State: AOJu0YxWgt+pH3IcyOcPSksqn26wA6fP6iNFLvsmpxuvPRkJIqQ9AAhV\r\n\tj63RukvVvUdLoLapMsnJDzQG38wpwSx0Qj61q43u3Kgp1QHaWxPCf48VPGiFi9p8/g7g2K1mB3A\r\n\t8DzJ87mJURbXeU2cxAZA1/hpYWXPdd5R8iA==",
+            "x-gm-gg": "X-Gm-Gg: AR+sD11AwR0ZdgBjsm4+1mBEKHgYuLJN42NOBIl+7b3WoKIUnu8PO/1CbK0TzzhqtrO\r\n\tMo7luuwfSihmDbU8lgpaECl35l4enuL9pMcWyZwcxGM6LtD0LOdjBWGEszBmGP+z53l2eUksVUr\r\n\tl79Z93hxBvtqk7Gj2unIB0P9Ph+IrXGa8efRGceUNtAD05u4zlIrRhAzwW3q/hKawHFzPhwgen7\r\n\tX3cLCggjpin76ZhZ7akdhFA1YJeaRR3Gq4t/S7KKlffNnkaHIaENIeCWeErVJm8RSqgmcxUC06e\r\n\tJ4A9JSoVlykziDFub2523ws+kizUb/6dwVpXvfy7QFmhHd3bNbpt+ud3zsVCei/deh3oEhpo5/6\r\n\t7Xie84lahmM1zOpdgsvVwPUqanw==",
+            "mime-version": "MIME-Version: 1.0",
+            "from": "From: Anjalee Gusain <gusainanjalee@gmail.com>",
+            "date": "Date: Thu, 6 Aug 2026 11:57:19 +0530",
+            "x-gm-features": "X-Gm-Features: AUfX_mxFAAWAgsflW8sDOx3_2equbZAHJqJ0AAgZ3vDJHSnV3uV2PUtTz9A_CNM",
+            "message-id": "Message-ID: <CAKapkY_gFWBAk82-+E0Y1_Xsn+KAagsN2ZfKYTvfuW7=6TtiBQ@mail.gmail.com>",
+            "subject": "Subject: Code",
+            "to": "To: anjaleegusain@gmail.com",
+            "content-type": "Content-Type: multipart/alternative; boundary=\"000000000000bd8ac506585afbd7\""
+          },
+          "html": "<div dir=\"auto\"><div dir=\"auto\">name = input(&quot;Enter student name: &quot;)</div><div dir=\"auto\"><br></div><div dir=\"auto\">marks = []</div><div dir=\"auto\">for i in range(5):</div><div dir=\"auto\">    mark = float(input(f&quot;Enter marks for subject {i + 1}: &quot;))</div><div dir=\"auto\">    marks.append(mark)</div><div dir=\"auto\"><br></div><div dir=\"auto\">total = sum(marks)</div><div dir=\"auto\">average = total / len(marks)</div><div dir=\"auto\"><br></div><div dir=\"auto\">if average &gt;= 90:</div><div dir=\"auto\">    grade = &quot;A&quot;</div><div dir=\"auto\">elif average &gt;= 75:</div><div dir=\"auto\">    grade = &quot;B&quot;</div><div dir=\"auto\">elif average &gt;= 60:</div><div dir=\"auto\">    grade = &quot;C&quot;</div><div dir=\"auto\">elif average &gt;= 40:</div><div dir=\"auto\">    grade = &quot;D&quot;</div><div dir=\"auto\">else:</div><div dir=\"auto\">    grade = &quot;F&quot;</div><div dir=\"auto\"><br></div><div dir=\"auto\">print(&quot;\\nStudent:&quot;, name)</div><div dir=\"auto\">print(&quot;Total Marks:&quot;, total)</div><div dir=\"auto\">print(&quot;Average:&quot;, average)</div><div dir=\"auto\">print(&quot;Grade:&quot;, grade)</div></div>\n",
+          "text": "name = input(\"Enter student name: \")\n\nmarks = []\nfor i in range(5):\n    mark = float(input(f\"Enter marks for subject {i + 1}: \"))\n    marks.append(mark)\n\ntotal = sum(marks)\naverage = total / len(marks)\n\nif average >= 90:\n    grade = \"A\"\nelif average >= 75:\n    grade = \"B\"\nelif average >= 60:\n    grade = \"C\"\nelif average >= 40:\n    grade = \"D\"\nelse:\n    grade = \"F\"\n\nprint(\"\\nStudent:\", name)\nprint(\"Total Marks:\", total)\nprint(\"Average:\", average)\nprint(\"Grade:\", grade)\n",
+          "textAsHtml": "<p>name = input(&quot;Enter student name: &quot;)</p><p>marks = []<br/>for i in range(5):<br/>    mark = float(input(f&quot;Enter marks for subject {i + 1}: &quot;))<br/>    marks.append(mark)</p><p>total = sum(marks)<br/>average = total / len(marks)</p><p>if average &gt;= 90:<br/>    grade = &quot;A&quot;<br/>elif average &gt;= 75:<br/>    grade = &quot;B&quot;<br/>elif average &gt;= 60:<br/>    grade = &quot;C&quot;<br/>elif average &gt;= 40:<br/>    grade = &quot;D&quot;<br/>else:<br/>    grade = &quot;F&quot;</p><p>print(&quot;\\nStudent:&quot;, name)<br/>print(&quot;Total Marks:&quot;, total)<br/>print(&quot;Average:&quot;, average)<br/>print(&quot;Grade:&quot;, grade)</p>",
+          "subject": "Code",
+          "date": "2026-08-06T06:27:19.000Z",
+          "to": {
+            "value": [
+              {
+                "address": "anjaleegusain@gmail.com",
+                "name": ""
+              }
+            ],
+            "html": "<span class=\"mp_address_group\"><a href=\"mailto:anjaleegusain@gmail.com\" class=\"mp_address_email\">anjaleegusain@gmail.com</a></span>",
+            "text": "anjaleegusain@gmail.com"
+          },
+          "from": {
+            "value": [
+              {
+                "address": "gusainanjalee@gmail.com",
+                "name": "Anjalee Gusain"
+              }
+            ],
+            "html": "<span class=\"mp_address_group\"><span class=\"mp_address_name\">Anjalee Gusain</span> &lt;<a href=\"mailto:gusainanjalee@gmail.com\" class=\"mp_address_email\">gusainanjalee@gmail.com</a>&gt;</span>",
+            "text": "\"Anjalee Gusain\" <gusainanjalee@gmail.com>"
+          },
+          "messageId": "<CAKapkY_gFWBAk82-+E0Y1_Xsn+KAagsN2ZfKYTvfuW7=6TtiBQ@mail.gmail.com>"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Comments addition",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comments addition": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Code Summarizer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Summarizer": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a message": {
+      "main": [
+        [
+          {
+            "node": "Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Comments addition",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code Summarizer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classifier": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8fe06b7f-a096-4f8c-815d-5a1da709d95a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "535b16b4af02dbe927716d9a23032fd3300c1b9a6c2309cf83aac52191df5ad7"
+  },
+  "nodeGroups": [],
+  "id": "e1X4ctom3Wv5iRKy",
+  "tags": []
+}
